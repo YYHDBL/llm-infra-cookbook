@@ -99,7 +99,7 @@ def write_csv(path,rows):
     draft.replace(path)
 
 
-def stage_chart(family,rows,details):
+def stage_chart(family,rows,details,matrix_points):
     prefill=family=="prefill"
     throughput="input_tok_s" if prefill else "output_tok_s"
     delay="ttft_p99_ms" if prefill else "itl_p99_ms"
@@ -109,7 +109,7 @@ def stage_chart(family,rows,details):
     axes[1,1].remove()
     axes[1,0].remove()
     ax_curve=fig.add_subplot(2,1,2)
-    lengths=sorted({p.isl for p in points() if p.family==family})
+    lengths=sorted({p.isl for p in matrix_points if p.family==family})
     for ax,metric,label in [(axes[0,0],throughput,"Input tok/s" if prefill else "Output tok/s"),
                             (axes[0,1],delay,title)]:
         matrix=np.full((len(lengths),len(LEVELS)),np.nan)
@@ -165,8 +165,9 @@ def timeline(root,windows):
 
 def report(root):
     manifest=read(root/"manifest.json")
+    matrix_points=points(manifest["spec"])
     rows,classes,details=[],[],{}
-    for point in points():
+    for point in matrix_points:
         info=summarize(root,point,manifest["repeats"])
         if info:
             row,group,rounds=info
@@ -195,12 +196,12 @@ def report(root):
         unfinished.append(dict(attempt=str(folder.relative_to(root)),completed=complete,failed=failed))
     body=["<h1>一体化推理服务基线</h1>",
           "<p>"+html.escape(f'{manifest["machine"]} · {manifest["model"]}')+"</p>",
-          f"<p>已核验 {sum(r['rounds'] for r in rows)}/{40*manifest['repeats']} 个正式轮次。"
+          f"<p>已核验 {sum(r['rounds'] for r in rows)}/{len(matrix_points)*manifest['repeats']} 个正式轮次。"
           "吞吐取轮间中位数，延迟分位数合并有效样本。星号表示轮间波动，红圈标出疑似饱和区间的右端点，误差须为吞吐 P10–P90。</p>"]
     for family in ("prefill","decode"):
         group=[r for r in rows if r["family"]==family]
         if group:
-            body+=["<h2>"+family.capitalize()+"</h2>",stage_chart(family,group,details)]
+            body+=["<h2>"+family.capitalize()+"</h2>",stage_chart(family,group,details,matrix_points)]
     if classes:
         fig=Figure(figsize=(12,4),layout="constrained",label="混合请求分类型延迟")
         for ax,key in zip(fig.subplots(1,2),("ttft_p95_ms","e2e_p95_ms")):

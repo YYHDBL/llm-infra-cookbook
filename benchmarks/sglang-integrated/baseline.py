@@ -1,4 +1,4 @@
-"""一体化 SGLang 服务的 40 点基准；plan 和归档校验不依赖推理框架。"""
+"""一体化 SGLang 服务的 32K 输入基准；plan 和归档校验不依赖推理框架。"""
 import argparse
 import collections
 import dataclasses
@@ -24,6 +24,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 MIX = ((2048, 512), (2048, 512), (8192, 128), (512, 1024))
 LEVELS = (1, 8, 16, 32, 64)
+SPEC = "sglang-integrated-32k-v2"
 
 
 @dataclasses.dataclass(frozen=True)
@@ -46,9 +47,14 @@ class Point:
         return max(4 if self.family == "mixed" else 2, self.concurrency)
 
 
-def points():
-    shapes = [("prefill", n, 1) for n in (8192, 16384, 32768, 65536)]
-    shapes += [("decode", n, 1024) for n in (512, 8192, 65536)]
+def points(spec=SPEC):
+    if spec not in (SPEC, "sglang-integrated-40-v1"):
+        raise ValueError(f"未知基准规格 {spec}")
+    prefill_lengths = (8192, 16384, 32768)
+    if spec == "sglang-integrated-40-v1":
+        prefill_lengths += (65536,)
+    shapes = [("prefill", n, 1) for n in prefill_lengths]
+    shapes += [("decode", n, 1024) for n in (512, 8192, prefill_lengths[-1])]
     shapes.append(("mixed", 0, 0))
     return [Point(*shape, c) for shape in shapes for c in LEVELS]
 
@@ -162,8 +168,10 @@ def snapshot(args):
     if info.get("disaggregation_mode") not in (None, "null", "none", "") or "decode" in info:
         raise ValueError("当前规格针对一体化服务")
     limit = model.get("max_model_len") or info.get("context_length")
-    if not limit or limit < 66560:
-        raise ValueError(f"完整矩阵要求上下文至少 66560 tokens，当前报告 {limit}")
+    matrix = points()
+    required = max(p.isl+p.osl for p in matrix)
+    if not limit or limit < required:
+        raise ValueError(f"完整矩阵要求上下文至少 {required} tokens，当前报告 {limit}")
     from sglang.benchmark import serving
     from baseline_report import dependencies
     dependencies()
@@ -190,7 +198,8 @@ def snapshot(args):
             model_files[name] = hashlib.sha256(path.read_bytes()).hexdigest()
     if args.action == "check":
         from bench import mixed_dataset, native_dataset
-        for point in (Point("prefill",65536,1,1),Point("decode",65536,1024,1),Point("mixed",0,0,4)):
+        for family in ("prefill", "decode", "mixed"):
+            point = max((p for p in matrix if p.family == family), key=lambda p:p.isl)
             config=argparse.Namespace(dataset_name="random-ids",random_input_len=point.isl,
                 random_output_len=point.osl,num_prompts=4,random_range_ratio=1.0,
                 dataset_path="",tokenize_prompt=True,max_concurrency=point.concurrency,seed=args.seed)
@@ -199,7 +208,7 @@ def snapshot(args):
             expected=recipe(point,4,args.seed)
             if [(len(r.prompt), r.output_len) for r in rows] != expected:
                 raise ValueError(f"客户端生成的请求不符合规格：{point.name}")
-    return dict(spec="sglang-integrated-40-v1", machine=args.machine or platform.node(), url=args.url,
+    return dict(spec=SPEC, machine=args.machine or platform.node(), url=args.url,
                 hardware=hardware,model_file_sha256=model_files,
                 model=args.model, tokenizer=args.tokenizer, tokenizer_sha256=vocab, context=limit,
                 server={k:info.get(k) for k in keys}, client=importlib.metadata.version("sglang"),
@@ -289,7 +298,8 @@ def main():
     if args.action=="plan":
         for p in points():
             print(f"{p.name:24}  预热 {p.warmup:3} 条，正式 {p.count:3} 条 × {args.repeats} 轮")
-        print(f"40 个点，{40*args.repeats} 轮正式测量，40 轮预热")
+        count = len(points())
+        print(f"{count} 个点，{count*args.repeats} 轮正式测量，{count} 轮预热")
         return
     if args.action=="report":
         if not args.output:

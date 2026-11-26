@@ -1,6 +1,6 @@
-# 一体化 SGLang 服务 · 40 点基准
+# 一体化 SGLang 服务 · 32K 输入、35 点基准
 
-在目标机器上的 SGLang Python 环境中运行。客户端调用正在运行的一体化服务的原生流式 `/generate`，逐点测试，不启动或重配模型。把本目录的 `baseline.py`、`bench.py`、`baseline_report.py` 放在一起。环境需要 Python 3.10+、与服务匹配的 SGLang 客户端、NumPy、Matplotlib 和 prometheus-client。服务须启用 `/metrics`、支持请求级 `cache_salt`，模型上下文至少为 66,560 tokens。其他模型或机器替换模型 ID、tokenizer 路径、机器名称、服务地址和结果目录即可。
+在目标机器上的 SGLang Python 环境中运行。客户端调用正在运行的一体化服务的原生流式 `/generate`。环境需要 Python 3.10+、与服务匹配的 SGLang 客户端、NumPy、Matplotlib 和 prometheus-client。服务须启用 `/metrics` 并支持请求级 `cache_salt`。最大输入为 32,768 tokens，最长 Decode 请求还生成 1,024 tokens，因此服务至少需要 33,792 tokens 的上下文。其他模型或机器按实际部署替换下面的参数。
 
 ## 启动
 
@@ -13,12 +13,12 @@ python3 baseline.py check \
   --machine xjj02 --url http://127.0.0.1:8000 \
   --gpu-metrics-url http://127.0.0.1:9400/metrics
 
-# 在服务器持久卷上保存结果。一次启动，依次执行全部 40 点。
+# 在服务器持久卷上保存结果。一次启动，依次执行全部 35 点。
 python3 baseline.py run \
   --model deepseek-v4.1-flash-1017 --tokenizer /models/DeepSeek-V4.1-Flash-1017 \
   --machine xjj02 --url http://127.0.0.1:8000 \
   --gpu-metrics-url http://127.0.0.1:9400/metrics \
-  --output /root/.cache/benchmarks/xjj02-dsv41-baseline-v1
+  --output /root/.cache/benchmarks/xjj02-dsv41-32k-v2
 ```
 
 远程登录时在服务器的 tmux 会话内执行，或使用 Docker 的 `exec -d` 后台启动。服务器侧采集与归档独立于 Mac/VPN。上面的结果路径在当前 H200-2 推理容器内挂载至宿主机；换机器要选择自己的持久卷。GPU 指标地址可省略，此时仍采集引擎指标，应在报告解读中注明缺少 GPU 观测。若服务启用鉴权，通过当前客户端支持的 `OPENAI_API_KEY` 或 `API_KEY` 环境变量传入。
@@ -27,13 +27,13 @@ python3 baseline.py run \
 
 | 负载 | 输入 / 输出 tokens | 并发 | 点数 |
 |---|---|---|---:|
-| 偏 Prefill | 8192/1、16384/1、32768/1、65536/1 | 1、8、16、32、64 | 20 |
-| 偏 Decode | 512/1024、8192/1024、65536/1024 | 同上 | 15 |
+| 偏 Prefill | 8192/1、16384/1、32768/1 | 1、8、16、32、64 | 15 |
+| 偏 Decode | 512/1024、8192/1024、32768/1024 | 同上 | 15 |
 | 混合 | 每四条按固定种子打乱顺序：两条 2048/512、一条 8192/128、一条 512/1024 | 三类请求共用一个并发池 | 5 |
 
 按表中负载和长度顺序，每种长度从低并发到高并发。使用官方 `random-ids`、整数 token 输入、温度 0、流式、忽略 EOS。不同 tokenizer 上固定的是 token 数和分布规格，不能据此推断真实业务质量。正式轮种子为基础 seed 加轮号，预热用独立种子。每次尝试、每条请求均使用独立缓存命名空间；核验实际命中为 0。未清空线上服务的缓存。
 
-每点默认 1 轮全长度预热、10 轮正式，不含重跑共 440 轮。每轮正式发 `max(100,5×并发)` 条，合计 62,400 条正式请求。预热至少覆盖一个并发批次，混合组最少 4 条。每轮全部响应返回、记录核验通过，才开始下一轮。可显式指定 `--repeats`，与默认轮数不同的结果需单独注明。
+每点默认 1 轮全长度预热、10 轮正式，共 385 轮。每轮正式发 `max(100,5×并发)` 条，合计 54,600 条正式请求。预热至少覆盖一个并发批次，混合组最少 4 条。每轮全部响应返回、记录核验通过，才开始下一轮。可显式指定 `--repeats`，与默认轮数不同的结果需单独注明。
 
 ## 互斥、恢复和统计
 

@@ -1,6 +1,6 @@
 # DeepSeek-V4.1-Flash-1017 · 8× H200 · 三组端到端基线
 
-2026-11-26 在单机 SGLang 一体化服务上完成 18 个正式轮次。共 4,680 条成功请求，20,090,880 个输入 token，2,288,640 个输出 token。此记录对应三组定长负载；新的[40 点规格](../../benchmarks/sglang-integrated/README.md)独立管理。
+2026-11-26 在单机 SGLang 一体化服务上完成 18 个正式轮次。共 4,680 条成功请求，20,090,880 个输入 token，2,288,640 个输出 token。此记录对应三组定长负载。后续测试采用[一体化服务基准规格](../../benchmarks/sglang-integrated/README.md)。
 
 | 软件与服务 | 实测配置 |
 |---|---|
@@ -12,4 +12,4 @@
 
 [逐轮结果](summary.csv)记录请求数、时长、实际 token、输出吞吐及各项延迟。8K/128 首轮从并发 32 到 64，输出吞吐由 443.15 增到 461.99 tok/s，TTFT P95 由 6.09 增到 11.83 秒。18 轮中有 8 轮报告了非零前缀命中，总计 35,840 tokens（全部输入的约 0.18%）。断网期间的主机和 GPU 曲线有缺口，服务器侧逐请求结果保留完整。
 
-[历史调度脚本](run.py)和[逐请求记录器](bench.py)按原执行版本归档。历史调度器依赖当时控制端创建的 `monitoring-verified` 标记；后续实验使用独立的 40 点入口。原始归档标识为 `h200-baseline-20261126-01`，按该标识与 CSV 首列的轮次名可定位 `official.jsonl`、`requests.jsonl`、`command.json` 与 `verified.json`。
+[历史调度脚本](run.py)和[逐请求记录器](bench.py)按原执行版本归档。历史调度器依赖当时控制端创建的 `monitoring-verified` 标记。原始归档标识为 `h200-baseline-20261126-01`，按该标识与 CSV 首列的轮次名可定位 `official.jsonl`、`requests.jsonl`、`command.json` 与 `verified.json`。

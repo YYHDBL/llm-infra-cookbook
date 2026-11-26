@@ -17,9 +17,12 @@ class SuiteTests(unittest.TestCase):
 
     def test_matrix(self):
         points = baseline.points()
-        self.assertEqual(len(set(points)), 40)
+        self.assertEqual(len(set(points)), 35)
+        self.assertEqual(max(p.isl for p in points), 32768)
+        self.assertEqual(max(p.isl+p.osl for p in points), 33792)
+        self.assertEqual(sum(p.count for p in points)*10, 54600)
         self.assertEqual(collections.Counter(p.family for p in points),
-                         {"prefill": 20, "decode": 15, "mixed": 5})
+                         {"prefill": 15, "decode": 15, "mixed": 5})
         for point in points:
             self.assertEqual(point.count, max(100, 5 * point.concurrency))
             for n in (point.warmup, point.count):
