@@ -25,6 +25,7 @@ HERE = Path(__file__).resolve().parent
 MIX = ((2048, 512), (2048, 512), (8192, 128), (512, 1024))
 LEVELS = (1, 8, 16, 32, 64)
 SPEC = "sglang-integrated-32k-v2"
+DEFAULT_REPEATS = 5
 
 
 @dataclasses.dataclass(frozen=True)
@@ -296,7 +297,7 @@ def main():
     parser.add_argument("--machine",help="用于比较的机器名称")
     parser.add_argument("--output",type=Path)
     parser.add_argument("--seed",type=int,default=20261126)
-    parser.add_argument("--repeats",type=int,default=10)
+    parser.add_argument("--repeats",type=int,default=DEFAULT_REPEATS)
     parser.add_argument("--gpu-metrics-url",help="在服务器本地读取的 DCGM Exporter /metrics 地址")
     parser.add_argument("--lock-file",type=Path,default=Path.home()/".cache"/"sglang-baseline.lock")
     args = parser.parse_args()

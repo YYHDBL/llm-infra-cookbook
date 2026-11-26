@@ -20,7 +20,8 @@ class SuiteTests(unittest.TestCase):
         self.assertEqual(len(set(points)), 35)
         self.assertEqual(max(p.isl for p in points), 32768)
         self.assertEqual(max(p.isl+p.osl for p in points), 33792)
-        self.assertEqual(sum(p.count for p in points)*10, 54600)
+        self.assertEqual(len(points)*baseline.DEFAULT_REPEATS, 175)
+        self.assertEqual(sum(p.count for p in points)*baseline.DEFAULT_REPEATS, 27300)
         self.assertEqual(collections.Counter(p.family for p in points),
                          {"prefill": 15, "decode": 15, "mixed": 5})
         for point in points:
