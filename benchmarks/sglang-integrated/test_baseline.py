@@ -45,6 +45,7 @@ class SuiteTests(unittest.TestCase):
         self.assertEqual(data["output_tokens"], 102400)
         self.assertEqual(data["requests"], 100)
         self.assertAlmostEqual(data["ttft_p95_ms"], data["official_ttft_p95_ms"], places=4)
+        self.assertEqual(data["accept_length"], baseline.read(p/"official.jsonl")["accept_length"])
         with self.assertRaises(ValueError):
             baseline.verify(p, baseline.Point("mixed", 0, 0, 1), 100)
 

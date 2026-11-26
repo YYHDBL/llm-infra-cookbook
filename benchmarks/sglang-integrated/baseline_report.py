@@ -43,6 +43,7 @@ def summarize(root, point, repeats):
         row = read(slot/"verified.json")
         folder = slot/row["attempt"]
         official = read(folder/"official.jsonl")
+        row.setdefault("accept_length", official.get("accept_length"))
         intervals = np.fromiter((v*1000 for request in official["itls"] for v in request), dtype=float)
         if len(intervals):
             merged["itl"].append(intervals)
@@ -68,6 +69,8 @@ def summarize(root, point, repeats):
                   measured_seconds=sum(r["duration"] for r in rounds),
                   input_tok_s=median(r["input_tps"] for r in rounds),
                   output_tok_s=median(r["output_tps"] for r in rounds))
+    lengths = [r["accept_length"] for r in rounds if r["accept_length"] is not None]
+    result["accept_length"] = median(lengths) if lengths else None
     for key in ("ttft_s","tpot_s","e2e_s","itl"):
         arr=np.concatenate(merged[key]) if key=="itl" and merged[key] else merged[key]
         if len(arr):
@@ -224,14 +227,14 @@ def report(root):
         b.plot(range(1,len(rr)+1),[r["itl_p99_ms" if row["family"]=="decode" else "ttft_p99_ms"] for r in rr],"o")
         b.set(xlabel="Round",ylabel="P99 (ms)")
         for ax,keys in [(c,["sglang:num_running_reqs","sglang:num_queue_reqs"]),
-                        (d,["DCGM_FI_DEV_GPU_UTIL","sglang:full_token_usage"])]:
+                        (d,["DCGM_FI_DEV_GPU_UTIL","sglang:full_token_usage","sglang:token_usage"])]:
             for key in keys:
                 xx,yy=[],[]
                 for run in rr:
                     for t,values in samples:
                         if run["start"]<=t<=run["end"] and values.get(key):
                             xx.append(t-rr[0]["start"])
-                            yy.append(max(values[key])*(100 if key=="sglang:full_token_usage" else 1))
+                            yy.append(max(values[key])*(100 if key.startswith("sglang:") and key.endswith("token_usage") else 1))
                     xx.append(float("nan"))
                     yy.append(float("nan"))
                 if len(xx)>len(rr):

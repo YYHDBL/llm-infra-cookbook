@@ -85,7 +85,7 @@
     {
       "id": 3,
       "type": "timeseries",
-      "title": "输出吞吐（30 秒）",
+      "title": "输出吞吐（1 分钟）",
       "datasource": {
         "type": "prometheus",
         "uid": "h200-prom"
@@ -109,7 +109,7 @@
             "uid": "h200-prom"
           },
           "refId": "A",
-          "expr": "sum(rate(sglang:generation_tokens_total{host=\"$host\",job=\"h200-2-sglang\"}[30s]))",
+          "expr": "sum(rate(sglang:generation_tokens_total{host=\"$host\",job=\"h200-2-sglang\"}[1m]))",
           "legendFormat": "输出"
         }
       ]
@@ -182,8 +182,8 @@
             "uid": "h200-prom"
           },
           "refId": "A",
-          "expr": "sglang:full_token_usage{host=\"$host\",job=\"h200-2-sglang\",tp_rank=\"0\"}",
-          "legendFormat": "Full"
+          "expr": "sglang:full_token_usage{host=\"$host\",job=\"h200-2-sglang\",tp_rank=\"0\"} or sglang:token_usage{host=\"$host\",job=\"h200-2-sglang\",tp_rank=\"0\"}",
+          "legendFormat": "Full / 通用 KV"
         },
         {
           "datasource": {

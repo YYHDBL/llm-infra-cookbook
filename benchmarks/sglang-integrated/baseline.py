@@ -113,6 +113,7 @@ def verify(folder, point, n):
     if point.family == "decode" and not any(official["itls"]):
         raise ValueError(f"{folder}: 没有可用的 ITL 样本")
     return dict(requests=len(rows), successful=official["completed"], cached_tokens=sum(r["cached_tokens"] for r in rows),
+                accept_length=official.get("accept_length"),
                 input_tokens=total_in, output_tokens=total_out, duration=duration,
                 input_tps=total_in/duration, output_tps=total_out/duration,
                 ttft_p95_ms=p95, official_ttft_p95_ms=official["p95_ttft_ms"],
@@ -131,6 +132,7 @@ def fetch(url, authenticated=False):
 
 
 METRIC_PREFIXES = ("sglang:num_running_reqs{", "sglang:num_queue_reqs{", "sglang:full_token_usage{",
+                   "sglang:token_usage{",
                    "sglang:swa_token_usage{", "sglang:cache_hit_rate{", "sglang:generation_tokens_total{",
                    "DCGM_FI_DEV_GPU_UTIL{", "DCGM_FI_DEV_FB_USED{", "DCGM_FI_PROF_SM_ACTIVE{",
                    "DCGM_FI_PROF_PIPE_TENSOR_ACTIVE{", "DCGM_FI_PROF_DRAM_ACTIVE{")
@@ -184,7 +186,11 @@ def snapshot(args):
     keys = ("model_path","served_model_name","revision","dtype","quantization","kv_cache_dtype","tp_size","ep_size","dp_size",
             "pp_size","max_running_requests","max_prefill_tokens","chunked_prefill_size","speculative_algorithm",
             "speculative_dspark_block_size","enable_hierarchical_cache","mem_fraction_static","attention_backend",
-            "dsv4_attn_backend","disable_cuda_graph","cuda_graph_max_bs_decode","version")
+            "dsv4_attn_backend","disable_cuda_graph","cuda_graph_max_bs_decode","version",
+            "moe_runner_backend","enable_decoder_swa_bounded_replay","hicache_ratio","hicache_size",
+            "hicache_write_policy","hicache_io_backend","hicache_mem_layout","hicache_storage_backend",
+            "hicache_storage_prefetch_policy","hicache_host_memory_mode","hicache_host_memory_fraction",
+            "hicache_storage_prefetch_retry_poll_interval","hicache_storage_prefetch_retry_max_attempts")
     vocab = hashlib.sha256(json.dumps(tok.get_vocab(),sort_keys=True,ensure_ascii=True).encode()).hexdigest()
     hardware = {"architecture":platform.machine(), "kernel":platform.release()}
     if smi := shutil.which("nvidia-smi"):
@@ -197,7 +203,9 @@ def snapshot(args):
         if path.is_file():
             model_files[name] = hashlib.sha256(path.read_bytes()).hexdigest()
     if args.action == "check":
-        from bench import mixed_dataset, native_dataset
+        from bench import mixed_dataset, native_dataset, with_cache_salt
+        if with_cache_salt(None, "check") != {"cache_salt":"check"}:
+            raise ValueError("缺省请求体未能设置独立 cache_salt")
         for family in ("prefill", "decode", "mixed"):
             point = max((p for p in matrix if p.family == family), key=lambda p:p.isl)
             config=argparse.Namespace(dataset_name="random-ids",random_input_len=point.isl,

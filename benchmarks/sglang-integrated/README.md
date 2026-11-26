@@ -13,6 +13,11 @@ python3 baseline.py check \
   --machine xjj02 --url http://127.0.0.1:8000 \
   --gpu-metrics-url http://127.0.0.1:9400/metrics
 
+# 独立的约两分钟冒烟，结果写入新的空目录；正式 run 不读取这里的状态。
+python3 smoke.py --model deepseek-v4.1-flash-1017 --tokenizer /models/DeepSeek-V4.1-Flash-1017 \
+  --machine xjj02 --gpu-metrics-url http://127.0.0.1:9400/metrics \
+  --output /root/.cache/benchmarks/smoke-32k-review-01
+
 # 在服务器持久卷上保存结果。一次启动，依次执行全部 35 点。
 python3 baseline.py run \
   --model deepseek-v4.1-flash-1017 --tokenizer /models/DeepSeek-V4.1-Flash-1017 \
@@ -45,5 +50,9 @@ python3 baseline.py run \
 - 完整结束生成 `report.html`、`points.csv` 和 `mixed.csv`，包含四张阶段热力图、两组吞吐–延迟曲线、混合分类延迟和异常点详情。在至少一个正式轮次完成后可用 `python3 baseline.py report --output 结果目录` 查看已完成部分。正式数据与历史回放示例分开保存。
 
 [SGLang 官方在线服务压测指南](https://github.com/sgl-project/sglang/blob/main/docs/docs/developer_guide/bench_serving.mdx)
+
+单 token 请求按首个携带正数 `meta_info.completion_tokens` 的流事件计时。特殊 token 可解码为空文本，记录器保存 `empty_text`，并核对服务端实际生成数。混合组按长度配方派生子种子，分组生成后恢复调度器的随机数状态。
+
+每轮 `verified.json` 保存官方 `accept_length`，`points.csv` 汇总各轮可用值的中位数，缺失留空。当前客户端从服务的 `avg_spec_accept_length` 取值，含义依服务统计窗口而定。配置快照同时记录 MoE 后端、SWA 有界回放和 HiCache 配置；遥测保留通用 KV 和 Full/SWA 池的使用率。
 
 在本目录执行 `python3 -B -m unittest test_baseline` 可检查矩阵和互斥。设置 `BASELINE_REPLAY` 为一轮 512/1024、并发 1、100 条请求的原始归档目录，可同时检查真实统计和续跑。首次迁移到另一套 SGLang 环境时先运行 `check`。
