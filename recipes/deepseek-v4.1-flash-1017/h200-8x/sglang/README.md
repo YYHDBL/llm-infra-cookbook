@@ -69,7 +69,7 @@ sglang serve "${common[@]}" --enable-decoder-swa-bounded-replay
 
 ## 压测及本地证据
 
-本地结果：待测。建议先做正确性 smoke test，再沿固定输入/输出长度和并发扫描记录 TTFT、TPOT、输出吞吐、尾延迟、错误率以及缓存状态。压测工具及选项以镜像对应版本为准。
+1017 权重已在本地 DSpark + HiCache 一体化配置上完成端到端压测。上表的官方低延迟、高吞吐候选配置仍待分别验证。[本地环境、实际参数及 18 轮结果](../../../../experiments/2026-11-26-dsv41-flash-h200-8x-baseline/README.md)
 
 ## 来源
 

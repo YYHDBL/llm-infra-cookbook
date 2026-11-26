@@ -1,0 +1,448 @@
+{
+  "uid": "h200-sglang-baseline",
+  "title": "H200 · SGLang 推理基线",
+  "schemaVersion": 39,
+  "refresh": "5s",
+  "timezone": "browser",
+  "time": {
+    "from": "now-30m",
+    "to": "now"
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "timeseries",
+      "title": "采集目标在线状态",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "h200-prom"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "h200-prom"
+          },
+          "refId": "A",
+          "expr": "up{host=\"$host\"}",
+          "legendFormat": "{{job}}"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "type": "timeseries",
+      "title": "正在执行与排队的请求",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "h200-prom"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "h200-prom"
+          },
+          "refId": "A",
+          "expr": "sglang:num_running_reqs{host=\"$host\",job=\"h200-2-sglang\",tp_rank=\"0\"}",
+          "legendFormat": "执行"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "h200-prom"
+          },
+          "refId": "B",
+          "expr": "sglang:num_queue_reqs{host=\"$host\",job=\"h200-2-sglang\",tp_rank=\"0\"}",
+          "legendFormat": "排队"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "type": "timeseries",
+      "title": "输出吞吐（30 秒）",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "h200-prom"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "suffix: tok/s"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "h200-prom"
+          },
+          "refId": "A",
+          "expr": "sum(rate(sglang:generation_tokens_total{host=\"$host\",job=\"h200-2-sglang\"}[30s]))",
+          "legendFormat": "输出"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "type": "timeseries",
+      "title": "推理引擎 TTFT / TPOT P95（1 分钟）",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "h200-prom"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "h200-prom"
+          },
+          "refId": "A",
+          "expr": "histogram_quantile(0.95,sum by(le)(rate(sglang:time_to_first_token_seconds_bucket{host=\"$host\",job=\"h200-2-sglang\"}[1m])))",
+          "legendFormat": "TTFT"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "h200-prom"
+          },
+          "refId": "B",
+          "expr": "histogram_quantile(0.95,sum by(le)(rate(sglang:request_time_per_output_token_seconds_bucket{host=\"$host\",job=\"h200-2-sglang\"}[1m])))",
+          "legendFormat": "TPOT"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "type": "timeseries",
+      "title": "KV 缓存占用",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "h200-prom"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 16,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "h200-prom"
+          },
+          "refId": "A",
+          "expr": "sglang:full_token_usage{host=\"$host\",job=\"h200-2-sglang\",tp_rank=\"0\"}",
+          "legendFormat": "Full"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "h200-prom"
+          },
+          "refId": "B",
+          "expr": "sglang:swa_token_usage{host=\"$host\",job=\"h200-2-sglang\",tp_rank=\"0\"}",
+          "legendFormat": "SWA"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "type": "timeseries",
+      "title": "GPU 利用率",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "h200-prom"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 16,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "h200-prom"
+          },
+          "refId": "A",
+          "expr": "DCGM_FI_DEV_GPU_UTIL{host=\"$host\",job=\"h200-2-dcgm\"}",
+          "legendFormat": "GPU {{gpu}}"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "type": "timeseries",
+      "title": "各卡显存",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "h200-prom"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 24,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "suffix: MiB"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "h200-prom"
+          },
+          "refId": "A",
+          "expr": "DCGM_FI_DEV_FB_USED{host=\"$host\",job=\"h200-2-dcgm\"}",
+          "legendFormat": "GPU {{gpu}} (MiB)"
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "type": "timeseries",
+      "title": "逐卡 SM 活跃比例",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "h200-prom"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 24,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "h200-prom"
+          },
+          "refId": "A",
+          "expr": "DCGM_FI_PROF_SM_ACTIVE{host=\"$host\",job=\"h200-2-dcgm\"}",
+          "legendFormat": "GPU {{gpu}}"
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "type": "timeseries",
+      "title": "逐卡 Tensor Core 活跃比例",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "h200-prom"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 32,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "h200-prom"
+          },
+          "refId": "A",
+          "expr": "DCGM_FI_PROF_PIPE_TENSOR_ACTIVE{host=\"$host\",job=\"h200-2-dcgm\"}",
+          "legendFormat": "GPU {{gpu}}"
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "type": "timeseries",
+      "title": "NVLink 收发（每卡）",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "h200-prom"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 32,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "Bps"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "h200-prom"
+          },
+          "refId": "A",
+          "expr": "DCGM_FI_PROF_NVLINK_TX_BYTES{host=\"$host\",job=\"h200-2-dcgm\"}",
+          "legendFormat": "TX GPU {{gpu}}"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "h200-prom"
+          },
+          "refId": "B",
+          "expr": "DCGM_FI_PROF_NVLINK_RX_BYTES{host=\"$host\",job=\"h200-2-dcgm\"}",
+          "legendFormat": "RX GPU {{gpu}}"
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "type": "timeseries",
+      "title": "主机 CPU 忙碌比例",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "h200-prom"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 40,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "h200-prom"
+          },
+          "refId": "A",
+          "expr": "1 - avg(rate(node_cpu_seconds_total{host=\"$host\",job=\"h200-2-node\",mode=\"idle\"}[1m]))",
+          "legendFormat": "CPU"
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "type": "timeseries",
+      "title": "GPU 功率",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "h200-prom"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 40,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "watt"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "h200-prom"
+          },
+          "refId": "A",
+          "expr": "DCGM_FI_DEV_POWER_USAGE{host=\"$host\",job=\"h200-2-dcgm\"}",
+          "legendFormat": "GPU {{gpu}}"
+        }
+      ]
+    }
+  ],
+  "templating": {
+    "list": [
+      {
+        "name": "host",
+        "label": "主机",
+        "type": "query",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "h200-prom"
+        },
+        "query": "label_values(DCGM_FI_DEV_GPU_UTIL, host)",
+        "refresh": 1
+      }
+    ]
+  }
+}
