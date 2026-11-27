@@ -41,6 +41,7 @@ llm-infra-cookbook/
 | 一体化 SGLang 服务的 32K 输入基准（35 点）、断点续跑、离线报告 | [基准使用说明](benchmarks/sglang-integrated/README.md) |
 | H200 实时性能面板与 Prometheus 抓取配置 | [监控模板](hardware/nvidia/h200/monitoring/README.md) |
 | 2026-11-26，DeepSeek-V4.1-Flash-1017，8× H200，三组负载 18 个正式轮次 | [本地实验及逐轮结果](experiments/2026-11-26-dsv41-flash-h200-8x-baseline/README.md) |
+| 2026-11-27，8× H200，64 并发混合负载，PDI=0 与 1 | [五轮 SLO 对照与 Decode 等待时间](experiments/2026-11-27-dsv41-flash-h200-8x-pdi1/README.md) |
 
 ## 如何使用
 
