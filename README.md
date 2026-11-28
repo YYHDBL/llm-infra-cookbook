@@ -38,7 +38,8 @@ llm-infra-cookbook/
 
 | 内容 | 入口 |
 |---|---|
-| DeepSeek-V4.1-Flash-1017 × 8×H200：历史基线、场景 1 无缓存混合、场景 2 共享前缀冷测与热测 | [按场景查找实验](experiments/deepseek-v4.1-flash-1017-h200-8x/) |
+| DeepSeek-V4.1-Flash-1017 × 8×H200：历史基线与四类推理工作负载 | [按场景查找实验](experiments/deepseek-v4.1-flash-1017-h200-8x/) |
+| 长多轮与 HiCache；Agent 27K 长链与 Session API | [场景 3 记录和 Word](experiments/deepseek-v4.1-flash-1017-h200-8x/scene-3-multiturn-hicache/) · [场景 4 记录和 Word](experiments/deepseek-v4.1-flash-1017-h200-8x/scene-4-agent-rollout/) |
 | 共享前缀的冷启动、精确热配对、稳态五轮与 Goodput 统计 | [场景 2 工具](benchmarks/sglang-integrated/shared-prefix/) |
 | 一体化 SGLang 服务的 32K 输入基准（35 点）、断点续跑、离线报告 | [基准使用说明](benchmarks/sglang-integrated/README.md) |
 | H200 实时性能面板与 Prometheus 抓取配置 | [监控模板](hardware/nvidia/h200/monitoring/README.md) |
