@@ -32,12 +32,14 @@ llm-infra-cookbook/
 
 | 模型 | 硬件 | 框架 | 状态 |
 |---|---|---|---|
-| DeepSeek V4.1 Flash / 1017 | 8× H200 | SGLang | [官方配方](recipes/deepseek-v4.1-flash-1017/h200-8x/sglang/README.md)：普通 Flash 官方已验证；1017 待验证 |
+| DeepSeek V4.1 Flash / 1017 | 8× H200 | SGLang | [官方配方摘录](recipes/deepseek-v4.1-flash-1017/h200-8x/sglang/README.md)；[1017 本地实测配置与结果](experiments/deepseek-v4.1-flash-1017-h200-8x/) |
 
 ## 基准与实验索引
 
 | 内容 | 入口 |
 |---|---|
+| DeepSeek-V4.1-Flash-1017 × 8×H200：历史基线、场景 1 无缓存混合、场景 2 共享前缀冷测与热测 | [按场景查找实验](experiments/deepseek-v4.1-flash-1017-h200-8x/) |
+| 共享前缀的冷启动、精确热配对、稳态五轮与 Goodput 统计 | [场景 2 工具](benchmarks/sglang-integrated/shared-prefix/) |
 | 一体化 SGLang 服务的 32K 输入基准（35 点）、断点续跑、离线报告 | [基准使用说明](benchmarks/sglang-integrated/README.md) |
 | H200 实时性能面板与 Prometheus 抓取配置 | [监控模板](hardware/nvidia/h200/monitoring/README.md) |
 | 2026-11-26，DeepSeek-V4.1-Flash-1017，8× H200，三组负载 18 个正式轮次 | [本地实验及逐轮结果](experiments/2026-11-26-dsv41-flash-h200-8x-baseline/README.md) |
@@ -49,7 +51,7 @@ llm-infra-cookbook/
 1. 在 `hardware/` 确认设备规格、运行环境与可用工具。
 2. 在 `models/` 了解影响推理的架构特性，在 `recipes/` 选择与当前硬件、模型和框架匹配的配置。
 3. 按 `sop/` 和 `benchmarks/` 执行基线测试、定位瓶颈并进行对照实验。
-4. 在 `experiments/YYYY-MM-DD-模型-硬件-主题/` 归档运行条件、代码版本、指标汇总、结论及原始归档标识。大型逐请求数据、服务日志、profiler trace 与生成报告保存到持久存储；工作副本可放在忽略的 `runs/` 中。
+4. 多轮演进的实验按 `experiments/模型-硬件/场景/实验/` 查阅。每个实验记录固定条件、对照与结论，CSV 保存逐轮数据，Prefill 日志摘录仅保留批次计数。已有日期目录继续提供早期实验入口。完整逐请求数据、服务日志和 profiler trace 保存到持久存储，工作副本放入忽略的 `runs/`。
 5. 将已经验证、反复使用的工作流提炼成 `skills/`，供 Agent 调用。
 
 ## 配方与实验记录规范

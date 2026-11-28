@@ -10,23 +10,25 @@ python3 baseline.py plan
 # 只访问服务元信息、指标，离线构造最长请求与混合请求，不调用生成接口。
 python3 baseline.py check \
   --model deepseek-v4.1-flash-1017 --tokenizer /models/DeepSeek-V4.1-Flash-1017 \
-  --machine xjj02 --url http://127.0.0.1:8000 \
+  --machine h200-8x --url http://127.0.0.1:8000 \
   --gpu-metrics-url http://127.0.0.1:9400/metrics
 
 # 独立的约两分钟冒烟，结果写入新的空目录；正式 run 不读取这里的状态。
 python3 smoke.py --model deepseek-v4.1-flash-1017 --tokenizer /models/DeepSeek-V4.1-Flash-1017 \
-  --machine xjj02 --gpu-metrics-url http://127.0.0.1:9400/metrics \
-  --output /root/.cache/benchmarks/smoke-32k-review-01
+  --machine h200-8x --gpu-metrics-url http://127.0.0.1:9400/metrics \
+  --output runs/smoke-32k
 
 # 在服务器持久卷上保存结果。一次启动，依次执行全部 35 点。
 python3 baseline.py run \
   --model deepseek-v4.1-flash-1017 --tokenizer /models/DeepSeek-V4.1-Flash-1017 \
-  --machine xjj02 --url http://127.0.0.1:8000 \
+  --machine h200-8x --url http://127.0.0.1:8000 \
   --gpu-metrics-url http://127.0.0.1:9400/metrics \
-  --output /root/.cache/benchmarks/xjj02-dsv41-32k-v2
+  --output runs/h200-8x-32k
 ```
 
-远程登录时在服务器的 tmux 会话内执行，或使用 Docker 的 `exec -d` 后台启动。服务器侧采集与归档独立于 Mac/VPN。上面的结果路径在当前 H200-2 推理容器内挂载至宿主机；换机器要选择自己的持久卷。GPU 指标地址可省略，此时仍采集引擎指标，应在报告解读中注明缺少 GPU 观测。若服务启用鉴权，通过当前客户端支持的 `OPENAI_API_KEY` 或 `API_KEY` 环境变量传入。
+可在服务器的 tmux 会话内执行，或使用 Docker 的 `exec -d` 后台启动。请把结果目录放在持久卷上。GPU 指标地址可省略，此时仍采集引擎指标，应在报告解读中注明缺少 GPU 观测。若服务启用鉴权，通过当前客户端支持的 `OPENAI_API_KEY` 或 `API_KEY` 环境变量传入。
+
+共享前缀负载使用[独立的冷测、热配对与分析入口](shared-prefix/)。其缓存策略和种子设置见该目录。
 
 ## 固定规格
 
