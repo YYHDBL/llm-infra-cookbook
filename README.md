@@ -38,6 +38,8 @@ llm-infra-cookbook/
 
 | 内容 | 入口 |
 |---|---|
+| 下载逐请求间隔、Prefill/Decode 批次与 GPU 遥测，在本地复算 | [实验日志与分析示例](experiments/deepseek-v4.1-flash-1017-h200-8x/analysis-data/) |
+| DSpark 与单机 H200 瓶颈验证、通信偏斜和分页索引计时 | [剖析报告与数据](experiments/deepseek-v4.1-flash-1017-h200-8x/profiling-2026-11-29/) |
 | DeepSeek-V4.1-Flash-1017 × 8×H200：历史基线与四类推理工作负载 | [按场景查找实验](experiments/deepseek-v4.1-flash-1017-h200-8x/) |
 | 长多轮与 HiCache；Agent 27K 长链与 Session API | [场景 3 记录和 Word](experiments/deepseek-v4.1-flash-1017-h200-8x/scene-3-multiturn-hicache/) · [场景 4 记录和 Word](experiments/deepseek-v4.1-flash-1017-h200-8x/scene-4-agent-rollout/) |
 | 共享前缀的冷启动、精确热配对、稳态五轮与 Goodput 统计 | [场景 2 工具](benchmarks/sglang-integrated/shared-prefix/) |

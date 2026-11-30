@@ -5,6 +5,8 @@
 | 要查的问题 | 入口 |
 |---|---|
 | 35 个点的 Prefill、Decode、混合吞吐与延迟水平 | [历史基线矩阵](baseline-35/) |
+| 从逐请求、逐流间隔、批次与遥测数据自行复算各场景 | [公开日志、窗口索引和分析示例](analysis-data/) |
+| DSpark 加速边界、集合通信到达偏斜、Prefill 搬运与分页索引 | [性能剖析报告与证据](profiling-2026-11-29/) |
 | 零缓存 C64 下，PDI、Attention DP、NVLS、HRRN、16K 或 Q8 的收益与代价 | [场景 1 · 固定 C64](scene-1-no-cache/fixed-c64/) |
 | 放开服务端上限时 C96/C128 的吞吐与长尾 | [场景 1 · 并发探索](scene-1-no-cache/concurrency/) |
 | 每轮清空缓存，16 个前缀在轮内自然复用 | [场景 2 · 冷启动基线](scene-2-shared-prefix/cold-baseline/) |
