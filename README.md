@@ -38,6 +38,7 @@ llm-infra-cookbook/
 
 | 内容 | 入口 |
 |---|---|
+| Kimi K3.1 Pro × 32 卡 PPU：四机 PD 部署、模型结构与性能优化调研 | [图表版 HTML 报告](experiments/2026-11-30-kimi-k3.1-pro-ppu-32x/report.html)（下载后用浏览器打开） |
 | 下载逐请求间隔、Prefill/Decode 批次与 GPU 遥测，在本地复算 | [实验日志与分析示例](experiments/deepseek-v4.1-flash-1017-h200-8x/analysis-data/) |
 | DSpark 与单机 H200 瓶颈验证、通信偏斜和分页索引计时 | [剖析报告与数据](experiments/deepseek-v4.1-flash-1017-h200-8x/profiling-2026-11-29/) |
 | DeepSeek-V4.1-Flash-1017 × 8×H200：历史基线与四类推理工作负载 | [按场景查找实验](experiments/deepseek-v4.1-flash-1017-h200-8x/) |
